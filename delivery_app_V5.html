@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program Livrări - Notificare Automată Clienți</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Header și navigare */
+        .header {
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .app-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .language-selector select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .navigation {
+            border-top: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            background: #f8f9fa;
+            color: #495057;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #e9ecef;
+        }
+
+        .nav-btn.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .nav-badge {
+            background: #dc3545;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 5px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Pagini */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Secțiuni */
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Formulare și controale */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .file-input {
+            border: 2px dashed #667eea;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+        }
+
+        /* Agenți */
+        .agent-card {
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .agent-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        /* Butoane */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn:disabled {
+            background: #6c757d !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Status indicators */
+        .status {
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-success { color: #28a745; }
+        .status-error { color: #dc3545; }
+        .status-warning { color: #ffc107; }
+
+        /* Client cards */
+        .client-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+        }
+
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .client-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .delivery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .delivery-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+        }
+
+        .contact-methods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .contact-btn {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .contact-whatsapp {
+            background: #25d366;
+            color: white;
+        }
+
+        .contact-email {
+            background: #007bff;
+            color: white;
+        }
+
+        .contact-group {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .message-preview {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .message-content {
+            white-space: pre-wrap;
+            font-size: 13px;
+            color: #495057;
+            font-style: italic;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* Status messages */
+        .status-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-sent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Template generator */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .info-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .info-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .example-text {
+            background: #f1f3f4;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Dialog personalizat pentru confirmări - ÎMBUNĂTĂȚIT */
+        .custom-confirm {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .custom-confirm.show {
+            display: flex;
+        }
+
+        .confirm-dialog {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s ease;
+            position: relative;
+        }
+
+        .confirm-dialog h3 {
+            color: #25d366;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .confirm-dialog p {
+            color: #495057;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .confirm-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .confirm-btn.yes {
+            background: #28a745;
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .confirm-btn.yes:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .confirm-btn.no {
+            background: #6c757d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .confirm-btn.no:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Messaging Queue - ÎMBUNĂTĂȚIT */
+        .messaging-queue {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            z-index: 3000;
+            overflow-y: auto;
+        }
+
+        .messaging-queue.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .queue-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .queue-header {
+            background: linear-gradient(45deg, #25d366, #128c7e);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .queue-header h2 {
+            margin: 0 0 15px 0;
+            font-size: 2em;
+        }
+
+        .queue-progress {
+            background: rgba(255,255,255,0.2);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .queue-progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .queue-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1em;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .queue-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .queue-control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .queue-control-btn.pause {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .queue-control-btn.stop {
+            background: #dc3545;
+            color: white;
+        }
+
+        .queue-control-btn.show-all {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .queue-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Secțiuni coadă */
+        .queue-section {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .queue-section-header {
+            background: #f8f9fa;
+            padding: 15px 25px;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 700;
+            color: #495057;
+            font-size: 1.1em;
+        }
+
+        .queue-section.completed .queue-section-header {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Message cards în coadă - ÎMBUNĂTĂȚITE */
+        .message-card {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .message-card:last-child {
+            border-bottom: none;
+        }
+
+        .message-card.completed {
+            background: #f8fff9;
+            opacity: 0.8;
+        }
+
+        .message-card.active {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-client {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .card-contact {
+            font-size: 1em;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-type {
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .contact-individual {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .contact-group {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        /* Butoanele principale de trimitere - ÎMBUNĂTĂȚITE */
+        .send-button {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .send-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .send-button.individual {
+            background: linear-gradient(45deg, #25d366, #128c7e);
+            color: white;
+        }
+
+        .send-button.group {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            color: white;
+        }
+
+        .send-button.completed {
+            background: #28a745;
+            color: white;
+            cursor: default;
+            transform: none !important;
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .button-icon {
+            margin-right: 10px;
+            font-size: 1.4em;
+        }
+
+        /* Message preview în cards - ÎMBUNĂTĂȚITE */
+        .message-preview {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 0.9em;
+            color: #495057;
+            max-height: 120px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .message-preview:hover {
+            background: #e9ecef;
+        }
+
+        .message-preview.collapsed {
+            max-height: 60px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .message-preview.collapsed::after {
+            content: "... (apasă pentru a vedea mai mult)";
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(to right, transparent, #f8f9fa 70%);
+            padding-left: 20px;
+            font-style: italic;
+            color: #6c757d;
+        }
+
+        /* Status indicators - ÎMBUNĂTĂȚITE */
+        .status-indicator {
+            position: absolute;
+            top: 50%;
+            right: 25px;
+            transform: translateY(-50%);
+            font-size: 2em;
+        }
+
+        .status-waiting {
+            color: #ffc107;
+        }
+
+        .status-sending {
+            color: #17a2b8;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-completed {
+            color: #28a745;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: translateY(-50%) scale(1); }
+            50% { opacity: 0.6; transform: translateY(-50%) scale(1.1); }
+            100% { opacity: 1; transform: translateY(-50%) scale(1); }
+        }
+
+        /* Debugging panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: monospace;
+            max-width: 300px;
+            z-index: 10000;
+            display: none;
+        }
+
+        .debug-panel.show {
+            display: block;
+        }
+
+        /* Responsive pentru mobil */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .navigation {
+                display: none;
+            }
+
+            .navigation.show {
+                display: block;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+
+            .agent-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .delivery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .client-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .queue-container {
+                padding: 10px;
+            }
+
+            .queue-header {
+                padding: 20px;
+            }
+
+            .queue-header h2 {
+                font-size: 1.5em;
+            }
+
+            .message-card {
+                padding: 15px 20px;
+            }
+
+            .send-button {
+                padding: 25px 20px;
+                font-size: 1.4em;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .card-contact {
+                font-size: 0.9em;
+            }
+
+            .queue-stats {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .queue-controls {
+                flex-wrap: wrap;
+            }
+
+            .confirm-dialog {
+                padding: 25px;
+                margin: 20px;
+            }
+
+            .confirm-buttons {
+                flex-direction: column;
+            }
+
+            .confirm-btn {
+                min-width: auto;
+                width: 100%;
+            }
+        }
+
+        /* Utility classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-small { font-size: 12px; }
+        .text-muted { color: #6c757d; }
+        .mb-3 { margin-bottom: 15px; }
+        .mt-3 { margin-top: 15px; }
+        .flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-2 { gap: 8px; }
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+
+        /* Scrollbar styling */
+        .scroll-area {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .scroll-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scroll-area::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            color: #1565c0;
+        }
+
+        .alert-success {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+
+        /* Animații pentru feedback vizual */
+        .message-card {
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .send-button.completing {
+            animation: complete 0.6s ease-out;
+        }
+
+        @keyframes complete {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); background: #28a745; }
+            100% { transform: scale(1); background: #28a745; }
+        }
+
+        /* Focus styles pentru accesibilitate */
+        .btn:focus, .form-control:focus, .send-button:focus, .confirm-btn:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* Loading state */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .loading::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #ccc;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="customConfirm" class="custom-confirm">
+        <div class="confirm-dialog">
+            <h3>📱 Confirmare Trimitere</h3>
+            <p id="confirmMessage">Mesaj...</p>
+            <div class="confirm-buttons">
+                <button class="confirm-btn yes" id="confirmYes">✅ Da, am trimis</button>
+                <button class="confirm-btn no" id="confirmNo">❌ Nu, încearcă din nou</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="debugPanel" class="debug-panel">
+        <strong>🔧 Debug Info:</strong><br>
+        <div id="debugContent">Aplicația se inițializează...</div>
+    </div>
+
+    <div id="messagingQueue" class="messaging-queue">
+        <div class="queue-container">
+            <div class="queue-header">
+                <h2>🚀 ONE-CLICK MESSAGING</h2>
+                <p id="queueSubtitle">Coadă Inteligentă de Trimitere cu Debugging Avansat</p>
+                
+                <div class="queue-progress">
+                    <div class="queue-progress-fill" id="queueProgressFill"></div>
+                </div>
+                
+                <div class="queue-stats">
+                    <span><span data-translate="queueSent">Trimise</span>: <strong id="sentCount">0</strong></span>
+                    <span><span data-translate="queueRemaining">Rămase</span>: <strong id="remainingCount">0</strong></span>
+                    <span><span data-translate="queueEstimatedTime">Timp estimat</span>: <strong id="estimatedTime">0 min</strong></span>
+                </div>
+                
+                <div class="queue-controls">
+                    <button class="queue-control-btn pause" id="queuePauseBtn">⏸️ <span data-translate="queuePause">Pauză</span></button>
+                    <button class="queue-control-btn show-all" id="showAllBtn">👁️ <span data-translate="queueShowAll">Arată Tot</span></button>
+                    <button class="queue-control-btn stop" id="queueStopBtn">⏹️ <span data-translate="queueStop">Oprește</span></button>
+                </div>
+            </div>
+            
+            <div id="completedSection" class="queue-section completed" style="display: none;">
+                <div class="queue-section-header">
+                    ✅ <span data-translate="queueCompletedMessages">Mesaje Trimise</span> (<span id="completedCount">0</span>)
+                </div>
+                <div id="completedMessages"></div>
+            </div>
+            
+            <div id="pendingSection" class="queue-section">
+                <div class="queue-section-header">
+                    📤 <span data-translate="queueNextMessages">Următoarele Mesaje</span> (<span id="pendingCount">0</span>)
+                </div>
+                <div id="pendingMessages"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <div class="header-top">
+                <h1 class="app-title">📦 <span id="appTitle">Program Livrări - Notificare Automată Clienți</span></h1>
+                
+                <div class="header-controls">
+                    <div class="language-selector">
+                        <span>🌍</span>
+                        <select id="languageSelect">
+                            <option value="ro">Română</option>
+                            <option value="bg">Български</option>
+                            <option value="hu">Magyar</option>
+                        </select>
+                    </div>
+                    
+                    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+                </div>
+            </div>
+            
+            <div class="navigation" id="navigation">
+                <div class="nav-buttons">
+                    <button class="nav-btn active" onclick="showPage('main')" id="mainPageBtn">
+                        ⚙️ <span data-translate="mainPage">Aplicația Principală</span>
+                    </button>
+                    <button class="nav-btn" onclick="showPage('status')" id="statusPageBtn">
+                        💬 <span data-translate="statusPage">Status Mesaje</span>
+                        <span class="nav-badge hidden" id="messagesBadge">0</span>
+                    </button>
+                    <button class="nav-btn" onclick="showPage('template')" id="templatePageBtn">
+                        📋 <span data-translate="templatePage">Generator Șabloane</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="mainPage" class="page active">
+            <div class="section">
+                <h2>👥 <span data-translate="salesAgents">Configurare Agenți de Vânzări</span></h2>
+                
+                <div id="agentsContainer">
+                    </div>
+                
+                <button class="btn btn-primary" onclick="addAgent()" style="margin-top: 15px;">
+                    ➕ <span data-translate="addAgent">Adaugă Agent Nou</span>
+                </button>
+                
+                <div class="form-group" style="margin-top: 30px;">
+                    <label for="messageTemplate" data-translate="messageTemplate">Șablonul mesajului</label>
+                    <textarea id="messageTemplate" class="form-control" rows="6" 
+                        placeholder="Bună ziua {CLIENT_NAME}! Vă informăm că livrarea dumneavoastră..."></textarea>
+                    <p class="text-small text-muted mt-3">
+                        <span data-translate="placeholdersAvailable">Placeholder-uri disponibile:</span> {CLIENT_NAME}, {RDD}, {ORDER_NUMBER}, {STREET}, {CITY}, {COUNTY}, {DRIVER_NAME}, {DRIVER_PHONE}, {OBSERVATIONS}
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📂 <span data-translate="uploadFiles">Încărcare Fișiere</span></h2>
+                
+                <div class="form-group">
+                    <label for="deliveryFile" data-translate="deliveryFile">Fișierul Excel cu programul de livrări (PROGRAM FINAL.xlsx)</label>
+                    <input type="file" id="deliveryFile" class="form-control file-input" accept=".xlsx,.xls" />
+                    <div id="deliveryFileStatus" class="status"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contactsFile" data-translate="contactsFile">Fișierul Excel cu datele de contact ale clienților (opțional)</label>
+                    <input type="file" id="contactsFile" class="form-control file-input" accept=".xlsx,.xls" />
+                    <div id="contactsFileStatus" class="status"></div>
+                    <p class="text-small text-muted mt-3" data-translate="extendedFormat">
+                        Format extins: 3 numere WhatsApp + 1 grup + 3 emailuri per client
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔄 <span data-translate="processFiles">Procesare Date</span></h2>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <button id="processBtn" class="btn btn-success" disabled onclick="processFiles()">
+                        <span data-translate="processFilesBtn">Procesează Fișierele</span>
+                    </button>
+                    
+                    <button class="btn btn-secondary" onclick="testDialog()" data-translate="testDialogBtn" title="Testează dialog-ul de confirmare">
+                        🧪 Test Dialog
+                    </button>
+                    
+                    <button class="btn btn-secondary" onclick="testPopups()" data-translate="testPopupsBtn" title="Testează pop-up-urile">
+                        🪟 Test Pop-ups
+                    </button>
+                    
+                    <button class="btn btn-secondary" onclick="testWhatsAppLinks()" data-translate="testWhatsAppBtn" title="Testează link-urile WhatsApp">
+                        📱 Test WhatsApp
+                    </button>
+                    
+                    <button class="btn btn-secondary" onclick="toggleDebugPanel()" data-translate="debugPanelBtn" title="Afișează/ascunde panelul de debugging">
+                        🔧 Debug Panel
+                    </button>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="processingStatus" class="status"></div>
+            </div>
+
+            <div id="previewSection" class="section hidden">
+                <div class="flex justify-between items-center mb-3">
+                    <h2>👀 <span data-translate="previewMessages">Previzualizare Mesaje</span> (<span id="clientCount">0</span> <span data-translate="orders">comenzi</span>)</h2>
+                    <button id="sendAllBtn" class="btn btn-primary" onclick="sendAllMessages()">
+                        📤 <span data-translate="sendAll">Trimite Toate Mesajele</span>
+                    </button>
+                </div>
+                
+                <div id="clientsPreview" class="scroll-area">
+                    </div>
+            </div>
+        </div>
+
+        <div id="statusPage" class="page">
+            <div class="section">
+                <div class="flex justify-between items-center mb-3">
+                    <h2>💬 <span data-translate="statusPageTitle">Status Mesaje</span> (<span id="statusCount">0</span> <span data-translate="messages">mesaje</span>)</h2>
+                    <button class="btn btn-danger" onclick="resetMessageHistory()" data-translate="resetMessages" title="Șterge toate mesajele trimise">
+                        🗑️ Reset Mesaje
+                    </button>
+                </div>
+                
+                <div id="statusContainer" class="scroll-area">
+                    <div class="text-center text-muted" style="padding: 40px;">
+                        <p data-translate="noData">Nu sunt date disponibile</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="templatePage" class="page">
+            <div class="section">
+                <h2>📋 <span data-translate="generateTemplate">Generează Șablonul Excel</span></h2>
+                
+                <div class="alert alert-info">
+                    <h3 data-translate="usageInstructions">📋 Instrucțiuni de Utilizare</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li data-translate="instruction1">Acest fișier se încarcă doar când apar clienți noi sau se schimbă contactele</li>
+                        <li data-translate="instruction2">PROGRAM FINAL.xlsx se încarcă zilnic pentru programul de livrări</li>
+                        <li data-translate="instruction3">Numele agentului și clientului trebuie să fie identice cu cele din PROGRAM FINAL.xlsx</li>
+                        <li data-translate="instruction4"><strong>Pentru grupuri WhatsApp:</strong> Folosiți LINK-UL DIRECT de grup pentru deschidere automată</li>
+                        <li data-translate="instruction5">Pentru contacte individuale: folosește formatul internațional (+40...)</li>
+                        <li data-translate="instruction6"><strong>NOUĂ FUNCȚIE:</strong> Link-urile de grup deschid DIRECT conversația!</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success mt-3">
+                    <h3>🚀 <span data-translate="autoConversation">Deschidere Automată Conversații</span></h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li data-translate="autoConversation1"><strong>📱 Contacte individuale:</strong> Se deschide DIRECT conversația cu mesajul pregătit</li>
+                        <li data-translate="autoConversation2"><strong>🔗 Grupuri cu link:</strong> Se deschide DIRECT grupul cu mesajul copiat</li>
+                        <li data-translate="autoConversation3"><strong>🔍 Grupuri cu nume:</strong> Se deschide WhatsApp cu căutare inteligentă</li>
+                        <li data-translate="autoConversation4"><strong>🎯 Rezultat:</strong> Máximo 1-2 click-uri pentru a trimite mesajul!</li>
+                    </ul>
+                </div>
+
+                <div class="text-center">
+                    <button class="btn btn-success" onclick="downloadTemplate()">
+                        📥 <span data-translate="downloadTemplateBtn">Descarcă Șablonul</span>
+                    </button>
+                    <button class="btn btn-primary" onclick="showGroupLinkGuide()" style="margin-left: 10px;">
+                        🔗 <span data-translate="groupLinkGuide">Ghid Link-uri Grup</span>
+                    </button>
+                </div>
+
+                <div class="alert alert-warning mt-3">
+                    <h3 data-translate="veryImportant">⚠️ Foarte Important</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li data-translate="important1"><strong>Numele trebuie să fie IDENTICE</strong> cu cele din PROGRAM FINAL.xlsx</li>
+                        <li data-translate="important2"><strong>Pentru eficiență maximă:</strong> Folosiți link-uri directe pentru grupuri</li>
+                        <li data-translate="important3"><strong>Câmpurile goale</strong> vor fi ignorate automat</li>
+                        <li data-translate="important4"><strong>Salvează fișierul</strong> cu un nume sugestiv (ex: "Contacte_2025.xlsx")</li>
+                        <li data-translate="important5"><strong>Testați întotdeauna</strong> link-urile înainte de utilizarea în masă</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistem de logging avansat
+        class DebugLogger {
+            constructor() {
+                this.logs = [];
+                this.panel = null;
+                this.isVisible = false;
+            }
+
+            log(level, message, data = null) {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = {
+                    timestamp,
+                    level,
+                    message,
+                    data
+                };
+                
+                this.logs.push(logEntry);
+                
+                // Afișează în console
+                const prefix = level === 'error' ? '❌' : level === 'warning' ? '⚠️' : level === 'success' ? '✅' : '📝';
+                console.log(`${prefix} [${timestamp}] ${message}`, data || '');
+                
+                // Actualizează panelul de debug
+                this.updateDebugPanel();
+                
+                // Păstrează doar ultimele 50 de loguri
+                if (this.logs.length > 50) {
+                    this.logs = this.logs.slice(-50);
+                }
+            }
+
+            info(message, data = null) { this.log('info', message, data); }
+            success(message, data = null) { this.log('success', message, data); }
+            warning(message, data = null) { this.log('warning', message, data); }
+            error(message, data = null) { this.log('error', message, data); }
+
+            updateDebugPanel() {
+                if (!this.isVisible) return;
+                
+                const panel = document.getElementById('debugPanel');
+                const content = document.getElementById('debugContent');
+                
+                if (panel && content) {
+                    const lastLogs = this.logs.slice(-5).reverse();
+                    content.innerHTML = lastLogs.map(log => {
+                        const icon = log.level === 'error' ? '❌' : log.level === 'warning' ? '⚠️' : log.level === 'success' ? '✅' : '📝';
+                        return `<div>${icon} ${log.timestamp}: ${log.message}</div>`;
+                    }).join('');
+                }
+            }
+
+            toggle() {
+                this.isVisible = !this.isVisible;
+                const panel = document.getElementById('debugPanel');
+                if (panel) {
+                    panel.classList.toggle('show', this.isVisible);
+                    if (this.isVisible) {
+                        this.updateDebugPanel();
+                    }
+                }
+            }
+        }
+
+        // Inițializare logger global
+        const logger = new DebugLogger();
+
+        // Traduceri
+        const translations = {
+            ro: {
+                // General UI
+                appTitle: "Program Livrări - Notificare Automată Clienți",
+                mainPage: "Aplicația Principală",
+                statusPage: "Status Mesaje",
+                templatePage: "Generator Șabloane",
+                salesAgents: "Configurare Agenți de Vânzări",
+                addAgent: "Adaugă Agent Nou",
+                agentName: "Nume Agent",
+                agentPhone: "Telefon WhatsApp",
+                agentEmail: "Adresa Email",
+                deleteAgent: "Șterge",
+                messageTemplate: "Șablonul mesajului",
+                uploadFiles: "Încărcare Fișiere",
+                deliveryFile: "Fișierul Excel cu programul de livrări (PROGRAM FINAL.xlsx)",
+                contactsFile: "Fișierul Excel cu datele de contact ale clienților (opțional)",
+                processFiles: "Procesare Date",
+                processFilesBtn: "Procesează Fișierele",
+                previewMessages: "Previzualizare Mesaje",
+                sendAll: "Trimite Toate Mesajele",
+                agentResponsible: "Agent responsabil",
+                contactMethods: "Metode de contact",
+                messageToSend: "Mesajul care va fi trimis",
+                generateTemplate: "Generează Șablonul Excel",
+                downloadTemplateBtn: "Descarcă Șablonul",
+                noData: "Nu sunt date disponibile",
+                orders: "comenzi",
+                messages: "mesaje",
+                extendedFormat: "Format extins: 3 numere WhatsApp + 1 grup + 3 emailuri per client",
+                placeholdersAvailable: "Placeholder-uri disponibile:",
+                
+                // Status & Alerts
+                fileUploaded: "Fișier încărcat cu succes!",
+                processing: "Se procesează...",
+                success: "Succes",
+                error: "Eroare",
+                processingComplete: (clients, orders) => `Procesare completă! ${clients} clienți cu ${orders} comenzi grupate.`,
+                errorProcessing: (err) => `Eroare la procesarea fișierelor: ${err}`,
+                atLeastOneAgent: "Trebuie să existe cel puțin un agent configurat!",
+                confirmDeleteAgent: "Ești sigur că vrei să ștergi acest agent?",
+                pleaseUploadDeliveryFile: "Vă rog să încărcați fișierul cu programul de livrări!",
+                agentNotConfigured: "Nu se poate trimite mesajul. Agentul responsabil nu este configurat în sistem.",
+                contactInfoMissing: "Nu există informații de contact pentru această metodă.",
+                emailAgentNotConfigured: "Nu se poate trimite emailul. Agentul responsabil nu este configurat în sistem.",
+                emailAddressMissing: "Nu există adresă de email pentru această metodă.",
+                
+                // Edit Message
+                editButton: "Editează",
+                editMessagePrompt: "Editează mesajul:",
+                
+                // Template Page
+                usageInstructions: "📋 Instrucțiuni de Utilizare",
+                instruction1: "Acest fișier se încarcă doar când apar clienți noi sau se schimbă contactele",
+                instruction2: "PROGRAM FINAL.xlsx se încarcă zilnic pentru programul de livrări",
+                instruction3: "Numele agentului și clientului trebuie să fie identice cu cele din PROGRAM FINAL.xlsx",
+                instruction4: "<strong>Pentru grupuri WhatsApp:</strong> Folosiți LINK-UL DIRECT de grup pentru deschidere automată",
+                instruction5: "Pentru contacte individuale: folosește formatul internațional (+40...)",
+                instruction6: "<strong>NOUĂ FUNCȚIE:</strong> Link-urile de grup deschid DIRECT conversația!",
+                autoConversation: "Deschidere Automată Conversații",
+                autoConversation1: "<strong>📱 Contacte individuale:</strong> Se deschide DIRECT conversația cu mesajul pregătit",
+                autoConversation2: "<strong>🔗 Grupuri cu link:</strong> Se deschide DIRECT grupul cu mesajul copiat",
+                autoConversation3: "<strong>🔍 Grupuri cu nume:</strong> Se deschide WhatsApp cu căutare inteligentă",
+                autoConversation4: "<strong>🎯 Rezultat:</strong> Maxim 1-2 click-uri pentru a trimite mesajul!",
+                groupLinkGuide: "Ghid Link-uri Grup",
+                veryImportant: "⚠️ Foarte Important",
+                important1: "<strong>Numele trebuie să fie IDENTICE</strong> cu cele din PROGRAM FINAL.xlsx",
+                important2: "<strong>Pentru eficiență maximă:</strong> Folosiți link-uri directe pentru grupuri",
+                important3: "<strong>Câmpurile goale</strong> vor fi ignorate automat",
+                important4: "<strong>Salvează fișierul</strong> cu un nume sugestiv (ex: \"Contacte_2025.xlsx\")",
+                important5: "<strong>Testați întotdeauna</strong> link-urile înainte de utilizarea în masă",
+                downloadTemplateAlert: "🚀 Șablonul AUTOMATIZAT a fost descărcat!\n\n✅ Include:\n• Exemple cu link-uri directe de grup\n• Contacte individuale optimizate\n• Ghid complet de utilizare\n• Zero căutări manuale pentru link-uri directe\n\n🎯 Rezultat: Maxim 1-2 click-uri per mesaj!",
+
+                // Status Page
+                statusPageTitle: "Status Mesaje",
+                resetMessages: "Reset Mesaje",
+                confirmResetHistory: "Ești sigur că vrei să ștergi toate mesajele trimise?\n\nAceasta va șterge complet istoricul pentru o nouă rundă de trimitere.",
+                historyResetSuccess: "✅ Istoricul mesajelor a fost șters cu succes!\n\nPoți începe o nouă rundă de trimitere.",
+
+                // One-Click Queue
+                queueSubtitle: "Coadă Inteligentă de Trimitere cu Debugging Avansat",
+                queueSent: "Trimise",
+                queueRemaining: "Rămase",
+                queueEstimatedTime: "Timp estimat",
+                queuePause: "Pauză",
+                queueShowAll: "Arată Tot",
+                queueShowLess: "Ascunde Trimise",
+                queueStop: "Oprește",
+                queueCompletedMessages: "Mesaje Trimise",
+                queueNextMessages: "Următoarele Mesaje",
+                unconfiguredAgentsWarning: (agents) => `⚠️ Atenție! Următorii agenți nu sunt configurați:\n\n${agents}\n\nConfigurez doar mesajele cu agenți valizi.`,
+                noValidOrders: "Nu există comenzi cu agenți configurați pentru trimiterea mesajelor.",
+                popupBlockerWarning: '⚠️ ATENȚIE: Pop-up-urile sunt blocate!\n\nVă rog să permiteți pop-up-urile pentru această pagină:\n1. Apăsați pe iconița de blocare din bara de adrese\n2. Selectați "Permiteți pop-up-uri"\n3. Reîncărcați pagina și încercați din nou',
+                confirmStartQueue: (count, individual, group) => `🚀 ONE-CLICK MESSAGING QUEUE\n\n📊 Se vor procesa ${count} mesaje:\n• ${individual} contacte individuale (click → Send)\n• ${group} grupuri WhatsApp (selectare + Ctrl+V)\n\n⚡ Fiecare mesaj = UN SINGUR CLICK în aplicație!\n✅ Progres vizual și control complet\n🔧 Debugging avansat activat\n\nÎncepi coada de trimitere?`,
+                pauseAlert: "Funcția de pauză: poți închide aplicația și reveni oricând.\nProgresul este salvat automat.",
+                confirmStopQueue: "Ești sigur că vrei să oprești procesul de trimitere?\n\nProgresul va fi salvat.",
+                confirmCloseQueue: "Vrei să închizi coada de mesaje?\n\nProgresul va fi salvat.",
+                allMessagesSent: (count) => `🎉 Felicitări!\n\nToate cele ${count} mesaje au fost trimise cu succes!`,
+                sentSuccessfully: "TRIMIS CU SUCCES",
+                sentAt: "Trimis la:",
+                
+                // Test Buttons
+                testDialogBtn: "🧪 Test Dialog",
+                testPopupsBtn: "🪟 Test Pop-ups",
+                testWhatsAppBtn: "📱 Test WhatsApp",
+                debugPanelBtn: "🔧 Debug Panel",
+                
+                // Client card
+                agentConfigured: "✅ Configurat",
+                agentNotConfigured: "⚠️ Neconfigurat",
+                combinedOrders: (count) => `${count} comenzi`,
+
+                // Mesaj sablon
+                messageTemplates: {
+                    greeting: "Bună ziua {CLIENT_NAME}!",
+                    deliveryInfo: "Vă informăm că livrarea dumneavoastră este programată pentru data de {RDD}.",
+                    deliveryInfoMulti: (count) => `Vă informăm că aveți ${count} livrări programate:`,
+                    deliveryDetails: "Detalii livrare:",
+                    orderNumber: "📋 Număr comandă: {ORDER_NUMBER}",
+                    address: "📍 Adresa: {STREET}, {CITY}, {COUNTY}",
+                    driver: "🚚 Șofer: {DRIVER_NAME}",
+                    driverPhone: "📞 Telefon șofer: {DRIVER_PHONE}",
+                    observations: "📝 Observații: {OBSERVATIONS}",
+                    thanks: "Vă mulțumim pentru încredere!",
+                    orderHeader: (index) => `🚚 COMANDA ${index}`
+                }
+            },
+            bg: {
+                // General UI
+                appTitle: "Програма за доставки - Автоматично известяване",
+                mainPage: "Основно приложение",
+                statusPage: "Статус на съобщенията",
+                templatePage: "Генератор на шаблони",
+                salesAgents: "Конфигурация на търговски представители",
+                addAgent: "Добави нов представител",
+                agentName: "Име на представител",
+                agentPhone: "Телефон WhatsApp",
+                agentEmail: "Имейл адрес",
+                deleteAgent: "Изтрий",
+                messageTemplate: "Шаблон на съобщението",
+                uploadFiles: "Качване на файлове",
+                deliveryFile: "Excel файл с програмата за доставки (PROGRAM FINAL.xlsx)",
+                contactsFile: "Excel файл с контакти на клиенти (по избор)",
+                processFiles: "Обработка на данни",
+                processFilesBtn: "Обработи файловете",
+                previewMessages: "Преглед на съобщенията",
+                sendAll: "Изпрати всички съобщения",
+                agentResponsible: "Отговорен представител",
+                contactMethods: "Начини за контакт",
+                messageToSend: "Съобщение за изпращане",
+                generateTemplate: "Генерирай Excel шаблон",
+                downloadTemplateBtn: "Изтегли шаблона",
+                noData: "Няма налични данни",
+                orders: "поръчки",
+                messages: "съобщения",
+                extendedFormat: "Разширен формат: 3 WhatsApp номера + 1 група + 3 имейла на клиент",
+                placeholdersAvailable: "Налични заместители:",
+                
+                // Status & Alerts
+                fileUploaded: "Файлът е качен успешно!",
+                processing: "Обработва се...",
+                success: "Успех",
+                error: "Грешка",
+                processingComplete: (clients, orders) => `Обработката завърши! ${clients} клиенти с ${orders} групирани поръчки.`,
+                errorProcessing: (err) => `Грешка при обработка на файлове: ${err}`,
+                atLeastOneAgent: "Трябва да има поне един конфигуриран представител!",
+                confirmDeleteAgent: "Сигурни ли сте, че искате да изтриете този представител?",
+                pleaseUploadDeliveryFile: "Моля, качете файла с програмата за доставки!",
+                agentNotConfigured: "Съобщението не може да бъде изпратено. Отговорният представител не е конфигуриран в системата.",
+                contactInfoMissing: "Няма информация за контакт за този метод.",
+                emailAgentNotConfigured: "Имейлът не може да бъде изпратен. Отговорният представител не е конфигуриран в системата.",
+                emailAddressMissing: "Няма имейл адрес за този метод.",
+
+                // Edit Message
+                editButton: "Редактирай",
+                editMessagePrompt: "Редактирай съобщението:",
+                
+                // Template Page
+                usageInstructions: "📋 Инструкции за употреба",
+                instruction1: "Този файл се качва само при нови клиенти или промяна на контакти",
+                instruction2: "PROGRAM FINAL.xlsx се качва ежедневно за програмата за доставки",
+                instruction3: "Имената на представителя и клиента трябва да са идентични с тези в PROGRAM FINAL.xlsx",
+                instruction4: "<strong>За WhatsApp групи:</strong> Използвайте ДИРЕКТЕН ЛИНК към групата за автоматично отваряне",
+                instruction5: "За индивидуални контакти: използвайте международния формат (+359...)",
+                instruction6: "<strong>НОВА ФУНКЦИЯ:</strong> Линковете към групи отварят ДИРЕКТНО разговора!",
+                autoConversation: "Автоматично отваряне на разговори",
+                autoConversation1: "<strong>📱 Индивидуални контакти:</strong> Отваря ДИРЕКТНО разговора с подготвено съобщение",
+                autoConversation2: "<strong>🔗 Групи с линк:</strong> Отваря ДИРЕКТНО групата с копирано съобщение",
+                autoConversation3: "<strong>🔍 Групи с име:</strong> Отваря WhatsApp с интелигентно търсене",
+                autoConversation4: "<strong>🎯 Резултат:</strong> Максимум 1-2 клика за изпращане на съобщение!",
+                groupLinkGuide: "Ръководство за линкове към групи",
+                veryImportant: "⚠️ Много важно",
+                important1: "<strong>Имената трябва да са ИДЕНТИЧНИ</strong> с тези от PROGRAM FINAL.xlsx",
+                important2: "<strong>За максимална ефективност:</strong> Използвайте директни линкове за групи",
+                important3: "<strong>Празните полета</strong> ще бъдат игнорирани автоматично",
+                important4: "<strong>Запазете файла</strong> с подходящо име (напр. \"Контакти_2025.xlsx\")",
+                important5: "<strong>Винаги тествайте</strong> линковете преди масова употреба",
+                downloadTemplateAlert: "🚀 АВТОМАТИЗИРАНИЯТ шаблон беше изтеглен!\n\n✅ Включва:\n• Примери с директни линкове към групи\n• Оптимизирани индивидуални контакти\n• Пълно ръководство за употреба\n• Нула ръчно търсене за директни линкове\n\n🎯 Резултат: Максимум 1-2 клика на съобщение!",
+
+                // Status Page
+                statusPageTitle: "Статус на съобщенията",
+                resetMessages: "Изчисти съобщенията",
+                confirmResetHistory: "Сигурни ли сте, че искате да изтриете всички изпратени съобщения?\n\nТова ще изчисти напълно историята за нов цикъл на изпращане.",
+                historyResetSuccess: "✅ Историята на съобщенията беше изтрита успешно!\n\nМожете да започнете нов цикъл на изпращане.",
+                
+                // One-Click Queue
+                queueSubtitle: "Интелигентна опашка за изпращане с разширено отстраняване на грешки",
+                queueSent: "Изпратени",
+                queueRemaining: "Оставащи",
+                queueEstimatedTime: "Очаквано време",
+                queuePause: "Пауза",
+                queueShowAll: "Покажи всички",
+                queueShowLess: "Скрий изпратените",
+                queueStop: "Спри",
+                queueCompletedMessages: "Изпратени съобщения",
+                queueNextMessages: "Следващи съобщения",
+                unconfiguredAgentsWarning: (agents) => `⚠️ Внимание! Следните представители не са конфигурирани:\n\n${agents}\n\nЩе се конфигурират само съобщения с валидни представители.`,
+                noValidOrders: "Няма поръчки с конфигурирани представители за изпращане на съобщения.",
+                popupBlockerWarning: '⚠️ ВНИМАНИЕ: Изскачащите прозорци са блокирани!\n\nМоля, разрешете изскачащите прозорци за тази страница и опитайте отново.',
+                confirmStartQueue: (count, individual, group) => `🚀 ОПАШКА ЗА ИЗПРАЩАНЕ С 1 КЛИК\n\n📊 Ще бъдат обработени ${count} съобщения:\n• ${individual} индивидуални контакти (клик → Изпрати)\n• ${group} WhatsApp групи (избор + Ctrl+V)\n\n⚡ Всяко съобщение = ЕДИН КЛИК в приложението!\n✅ Визуален напредък и пълен контрол\n🔧 Активирано разширено отстраняване на грешки\n\nЗапочвате ли опашката за изпращане?`,
+                pauseAlert: "Функция за пауза: можете да затворите приложението и да се върнете по всяко време.\nНапредъкът се запазва автоматично.",
+                confirmStopQueue: "Сигурни ли сте, че искате да спрете процеса на изпращане?\n\nНапредъкът ще бъде запазен.",
+                confirmCloseQueue: "Искате ли да затворите опашката за съобщения?\n\nНапредъкът ще бъде запазен.",
+                allMessagesSent: (count) => `🎉 Поздравления!\n\nВсички ${count} съобщения бяха изпратени успешно!`,
+                sentSuccessfully: "ИЗПРАТЕНО УСПЕШНО",
+                sentAt: "Изпратено в:",
+
+                // Test Buttons
+                testDialogBtn: "🧪 Тест диалог",
+                testPopupsBtn: "🪟 Тест изскачащи прозорци",
+                testWhatsAppBtn: "📱 Тест WhatsApp",
+                debugPanelBtn: "🔧 Панел за грешки",
+                
+                // Client card
+                agentConfigured: "✅ Конфигуриран",
+                agentNotConfigured: "⚠️ Неконфигуриран",
+                combinedOrders: (count) => `${count} поръчки`,
+
+                // Mesaj sablon
+                messageTemplates: {
+                    greeting: "Добър ден, {CLIENT_NAME}!",
+                    deliveryInfo: "Уведомяваме ви, че вашата доставка е планирана за {RDD}.",
+                    deliveryInfoMulti: (count) => `Уведомяваме ви, че имате ${count} планирани доставки:`,
+                    deliveryDetails: "Детайли за доставката:",
+                    orderNumber: "📋 Номер на поръчка: {ORDER_NUMBER}",
+                    address: "📍 Адрес: {STREET}, {CITY}, {COUNTY}",
+                    driver: "🚚 Шофьор: {DRIVER_NAME}",
+                    driverPhone: "📞 Телефон на шофьора: {DRIVER_PHONE}",
+                    observations: "📝 Забележки: {OBSERVATIONS}",
+                    thanks: "Благодарим ви за доверието!",
+                    orderHeader: (index) => `🚚 ПОРЪЧКА ${index}`
+                }
+            },
+            hu: {
+                // General UI
+                appTitle: "Szállítási Program - Automatikus Értesítés",
+                mainPage: "Fő alkalmazás",
+                statusPage: "Üzenetek állapota",
+                templatePage: "Sablon generátor",
+                salesAgents: "Értékesítési ügynökök beállítása",
+                addAgent: "Új ügynök hozzáadása",
+                agentName: "Ügynök neve",
+                agentPhone: "WhatsApp telefonszám",
+                agentEmail: "E-mail cím",
+                deleteAgent: "Törlés",
+                messageTemplate: "Üzenetsablon",
+                uploadFiles: "Fájlok feltöltése",
+                deliveryFile: "Excel fájl a szállítási ütemtervvel (PROGRAM FINAL.xlsx)",
+                contactsFile: "Excel fájl az ügyfélkapcsolati adatokkal (opcionális)",
+                processFiles: "Adatok feldolgozása",
+                processFilesBtn: "Fájlok feldolgozása",
+                previewMessages: "Üzenetek előnézete",
+                sendAll: "Összes üzenet küldése",
+                agentResponsible: "Felelős ügynök",
+                contactMethods: "Kapcsolattartási módok",
+                messageToSend: "Elküldendő üzenet",
+                generateTemplate: "Excel sablon generálása",
+                downloadTemplateBtn: "Sablon letöltése",
+                noData: "Nincsenek elérhető adatok",
+                orders: "rendelések",
+                messages: "üzenetek",
+                extendedFormat: "Bővített formátum: 3 WhatsApp szám + 1 csoport + 3 e-mail ügyfelenként",
+                placeholdersAvailable: "Elérhető helyettesítők:",
+
+                // Status & Alerts
+                fileUploaded: "Fájl sikeresen feltöltve!",
+                processing: "Feldolgozás...",
+                success: "Siker",
+                error: "Hiba",
+                processingComplete: (clients, orders) => `Feldolgozás befejezve! ${clients} ügyfél ${orders} csoportosított rendeléssel.`,
+                errorProcessing: (err) => `Hiba a fájlok feldolgozása közben: ${err}`,
+                atLeastOneAgent: "Legalább egy ügynököt be kell állítani!",
+                confirmDeleteAgent: "Biztosan törölni szeretné ezt az ügynököt?",
+                pleaseUploadDeliveryFile: "Kérjük, töltse fel a szállítási ütemtervet tartalmazó fájlt!",
+                agentNotConfigured: "Az üzenet nem küldhető el. A felelős ügynök nincs beállítva a rendszerben.",
+                contactInfoMissing: "Nincs elérhetőségi információ ehhez a módszerhez.",
+                emailAgentNotConfigured: "Az e-mail nem küldhető el. A felelős ügynök nincs beállítva a rendszerben.",
+                emailAddressMissing: "Nincs e-mail cím ehhez a módszerhez.",
+
+                // Edit Message
+                editButton: "Szerkesztés",
+                editMessagePrompt: "Üzenet szerkesztése:",
+
+                // Template Page
+                usageInstructions: "📋 Használati útmutató",
+                instruction1: "Ezt a fájlt csak új ügyfelek esetén vagy a kapcsolatok megváltozásakor kell feltölteni",
+                instruction2: "A PROGRAM FINAL.xlsx naponta töltődik fel a szállítási ütemtervhez",
+                instruction3: "Az ügynök és az ügyfél nevének meg kell egyeznie a PROGRAM FINAL.xlsx-ben szereplő nevekkel",
+                instruction4: "<strong>WhatsApp csoportokhoz:</strong> Használja a KÖZVETLEN CSOPORTLINKET az automatikus megnyitáshoz",
+                instruction5: "Egyéni kapcsolatokhoz: használja a nemzetközi formátumot (+36...)",
+                instruction6: "<strong>ÚJ FUNKCIÓ:</strong> A csoportlinkek KÖZVETLENÜL megnyitják a beszélgetést!",
+                autoConversation: "Automatikus beszélgetés megnyitása",
+                autoConversation1: "<strong>📱 Egyéni kapcsolatok:</strong> KÖZVETLENÜL megnyitja a beszélgetést az előkészített üzenettel",
+                autoConversation2: "<strong>🔗 Csoportok linkkel:</strong> KÖZVETLENÜL megnyitja a csoportot a másolt üzenettel",
+                autoConversation3: "<strong>🔍 Csoportok névvel:</strong> Megnyitja a WhatsAppot intelligens kereséssel",
+                autoConversation4: "<strong>🎯 Eredmény:</strong> Maximum 1-2 kattintás az üzenet elküldéséhez!",
+                groupLinkGuide: "Csoportlink útmutató",
+                veryImportant: "⚠️ Nagyon fontos",
+                important1: "<strong>A neveknek AZONOSAKNAK kell lenniük</strong> a PROGRAM FINAL.xlsx-ben szereplőkkel",
+                important2: "<strong>A maximális hatékonyság érdekében:</strong> Használjon közvetlen linkeket a csoportokhoz",
+                important3: "<strong>Az üres mezők</strong> automatikusan figyelmen kívül lesznek hagyva",
+                important4: "<strong>Mentse a fájlt</strong> egy beszédes névvel (pl. \"Kapcsolatok_2025.xlsx\")",
+                important5: "<strong>Tömeges használat előtt mindig tesztelje</strong> a linkeket",
+                downloadTemplateAlert: "🚀 Az AUTOMATIZÁLT sablon letöltve!\n\n✅ Tartalmaz:\n• Példák közvetlen csoportlinkekkel\n• Optimalizált egyéni kapcsolatok\n• Teljes használati útmutató\n• Nincs kézi keresés a közvetlen linkekhez\n\n🎯 Eredmény: Maximum 1-2 kattintás üzenetenként!",
+
+                // Status Page
+                statusPageTitle: "Üzenetek állapota",
+                resetMessages: "Üzenetek törlése",
+                confirmResetHistory: "Biztosan törölni szeretné az összes elküldött üzenetet?\n\nEz teljesen törli az előzményeket egy új küldési körhöz.",
+                historyResetSuccess: "✅ Az üzenetelőzmények sikeresen törölve!\n\nKezdhet egy új küldési kört.",
+                
+                // One-Click Queue
+                queueSubtitle: "Intelligens küldési sor fejlett hibakereséssel",
+                queueSent: "Elküldve",
+                queueRemaining: "Hátralévő",
+                queueEstimatedTime: "Becsült idő",
+                queuePause: "Szünet",
+                queueShowAll: "Összes mutatása",
+                queueShowLess: "Elküldöttek elrejtése",
+                queueStop: "Leállítás",
+                queueCompletedMessages: "Elküldött üzenetek",
+                queueNextMessages: "Következő üzenetek",
+                unconfiguredAgentsWarning: (agents) => `⚠️ Figyelem! A következő ügynökök nincsenek beállítva:\n\n${agents}\n\nCsak az érvényes ügynökökkel rendelkező üzeneteket állítom be.`,
+                noValidOrders: "Nincsenek beállított ügynökökkel rendelkező rendelések az üzenetek küldéséhez.",
+                popupBlockerWarning: '⚠️ FIGYELEM: A felugró ablakok le vannak tiltva!\n\nKérjük, engedélyezze a felugró ablakokat ezen az oldalon, majd próbálja újra.',
+                confirmStartQueue: (count, individual, group) => `🚀 1-KATTINTÁSOS ÜZENETKÜLDÉSI SOR\n\n📊 ${count} üzenet kerül feldolgozásra:\n• ${individual} egyéni kapcsolat (kattintás → Küldés)\n• ${group} WhatsApp csoport (kiválasztás + Ctrl+V)\n\n⚡ Minden üzenet = EGYETLEN KATTINTÁS az alkalmazásban!\n✅ Vizuális folyamat és teljes kontroll\n🔧 Fejlett hibakeresés aktiválva\n\nElindítja a küldési sort?`,
+                pauseAlert: "Szünet funkció: bármikor bezárhatja az alkalmazást és visszatérhet.\nA haladás automatikusan mentésre kerül.",
+                confirmStopQueue: "Biztosan le akarja állítani a küldési folyamatot?\n\nA haladás mentésre kerül.",
+                confirmCloseQueue: "Be akarja zárni az üzenetsort?\n\nA haladás mentésre kerül.",
+                allMessagesSent: (count) => `🎉 Gratulálunk!\n\nAz összes ${count} üzenet sikeresen elküldve!`,
+                sentSuccessfully: "SIKERESEN ELKÜLDVE",
+                sentAt: "Elküldve:",
+
+                // Test Buttons
+                testDialogBtn: "🧪 Dialógus teszt",
+                testPopupsBtn: "🪟 Felugró ablak teszt",
+                testWhatsAppBtn: "📱 WhatsApp teszt",
+                debugPanelBtn: "🔧 Hibakereső panel",
+
+                // Client card
+                agentConfigured: "✅ Beállítva",
+                agentNotConfigured: "⚠️ Nincs beállítva",
+                combinedOrders: (count) => `${count} rendelés`,
+
+                // Mesaj sablon
+                messageTemplates: {
+                    greeting: "Jó napot, {CLIENT_NAME}!",
+                    deliveryInfo: "Értesítjük, hogy a szállítását {RDD} napra ütemeztük.",
+                    deliveryInfoMulti: (count) => `Értesítjük, hogy ${count} szállítása van ütemezve:`,
+                    deliveryDetails: "Szállítási részletek:",
+                    orderNumber: "📋 Rendelési szám: {ORDER_NUMBER}",
+                    address: "📍 Cím: {STREET}, {CITY}, {COUNTY}",
+                    driver: "🚚 Sofőr: {DRIVER_NAME}",
+                    driverPhone: "📞 Sofőr telefonszáma: {DRIVER_PHONE}",
+                    observations: "📝 Megjegyzések: {OBSERVATIONS}",
+                    thanks: "Köszönjük a bizalmát!",
+                    orderHeader: (index) => `🚚 ${index}. RENDELÉS`
+                }
+            }
+        };
+
+        // Variabile globale
+        let currentLanguage = 'ro';
+        let salesAgents = [];
+        let agentCounter = 0;
+        let deliveryFile = null;
+        let contactsFile = null;
+        let processedOrders = [];
+        let sentMessages = [];
+        let editingMessageIndex = null;
+
+        // Variabile pentru ONE-CLICK MESSAGING QUEUE
+        let messageQueue = [];
+        let completedMessages = [];
+        let isQueueActive = false;
+        let showCompletedMessages = false;
+        
+        // Funcție helper pentru a obține o traducere
+        function t(key, ...args) {
+            const lang = translations[currentLanguage] || translations.ro;
+            let str = lang[key] || translations.ro[key] || `[${key}]`;
+            
+            if (typeof str === 'function') {
+                return str(...args);
+            }
+            return str;
+        }
+
+        // Funcție pentru a detecta dacă utilizatorul este pe un dispozitiv mobil
+        function isMobile() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        // Funcții de test pentru debugging
+        function testDialog() {
+            logger.info('🧪 Testez dialog-ul personalizat...');
+            showCustomConfirm(
+                'Acesta este un test pentru dialog-ul personalizat.\n\nSe afișează corect?\n\nButoanele funcționează?',
+                () => {
+                    logger.success('✅ Test dialog: Butonul DA funcționează');
+                    alert('✅ Butonul DA funcționează perfect!');
+                },
+                () => {
+                    logger.warning('❌ Test dialog: Butonul NU a fost apăsat');
+                    alert('❌ Butonul NU funcționează');
+                }
+            );
+        }
+
+        function testPopups() {
+            logger.info('🪟 Testez pop-up-urile...');
+            
+            const testWindow = window.open('about:blank', '_blank', 'width=400,height=300');
+            
+            if (testWindow) {
+                testWindow.document.write(`
+                    <html>
+                        <head><title>Test Pop-up</title></head>
+                        <body style="font-family: Arial; text-align: center; padding: 50px;">
+                            <h2>✅ Pop-up Test Reușit!</h2>
+                            <p>Pop-up-urile funcționează corect în browser.</p>
+                            <button onclick="window.close()">Închide</button>
+                        </body>
+                    </html>
+                `);
+                
+                logger.success('✅ Pop-up-urile funcționează corect');
+                
+                setTimeout(() => {
+                    testWindow.close();
+                }, 3000);
+            } else {
+                logger.error('❌ Pop-up-urile sunt blocate!');
+                alert(t('popupBlockerWarning'));
+            }
+        }
+
+        function testWhatsAppLinks() {
+            logger.info('📱 Testez link-urile WhatsApp...');
+            
+            const message = `📱 TEST LINK-URI WHATSAPP\n\nCe tip de link vrei să testezi?\n\n🔗 GRUP (Link direct)\n📱 CONTACT INDIVIDUAL\n🔍 GRUP (Căutare)\n\nSelectează tipul pentru test:`;
+
+            showCustomConfirm(
+                message,
+                () => {
+                    // Test grup cu link direct
+                    const testGroupLink = 'https://chat.whatsapp.com/test';
+                    const testMessage = 'Acesta este un mesaj de test pentru grup cu link direct.';
+                    
+                    logger.info('🔗 Testez grup cu link direct...');
+                    alert(`🔗 Se va deschide test pentru grup cu link direct.\n\nLink: ${testGroupLink}\nMesaj: Copiat în clipboard`);
+                    
+                    copyToClipboard(testMessage).then(() => {
+                        // Nu deschidem link-ul real pentru test
+                        alert('✅ Test completat!\n\nÎn utilizarea reală:\n• S-ar deschide direct grupul\n• Mesajul ar fi copiat\n• Ai apăsa Ctrl+V și Send');
+                    });
+                },
+                () => {
+                    // Test contact individual  
+                    const testPhone = '+40758103605';
+                    const testMessage = 'Test mesaj pentru contact individual';
+                    
+                    logger.info('📱 Testez contact individual...');
+                    const testURL = `https://wa.me/${testPhone.replace(/\s/g, '').replace(/[^\d+]/g, '')}?text=${encodeURIComponent(testMessage)}`;
+                    
+                    alert(`📱 Test contact individual:\n\nTelefon: ${testPhone}\nURL generat: ${testURL}\n\nÎn utilizarea reală s-ar deschide direct conversația!`);
+                    
+                    // Opțional: deschide link-ul pentru test real
+                    if (confirm('Vrei să deschizi link-ul pentru test real?')) {
+                        window.open(testURL, '_blank');
+                    }
+                }
+            );
+        }
+
+        function toggleDebugPanel() {
+            logger.toggle();
+        }
+
+        // Sistem de copiere îmbunătățit
+        async function copyToClipboard(text) {
+            logger.info('📋 Încerc să copiez în clipboard', { textLength: text.length });
+            
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    logger.success('✅ Copiere cu navigator.clipboard reușită');
+                    return true;
+                } else {
+                    throw new Error('navigator.clipboard nu este disponibil');
+                }
+            } catch (error) {
+                logger.warning('⚠️ navigator.clipboard a eșuat, încerc metoda alternativă', error.message);
+                return fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            try {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.top = '0';
+                textArea.style.left = '0';
+                textArea.style.width = '2em';
+                textArea.style.height = '2em';
+                textArea.style.padding = '0';
+                textArea.style.border = 'none';
+                textArea.style.outline = 'none';
+                textArea.style.boxShadow = 'none';
+                textArea.style.background = 'transparent';
+                textArea.style.zIndex = '-1000';
+                
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                const successful = document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                if (successful) {
+                    logger.success('✅ Copiere cu execCommand reușită');
+                    return true;
+                } else {
+                    logger.error('❌ execCommand copy a eșuat');
+                    return false;
+                }
+            } catch (error) {
+                logger.error('❌ Eroare în fallback copy', error.message);
+                return false;
+            }
+        }
+
+        // Dialog personalizat îmbunătățit
+        function showCustomConfirm(message, onYes, onNo) {
+            logger.info('💬 Afișez dialog personalizat', { messageLength: message.length });
+            
+            const dialog = document.getElementById('customConfirm');
+            const messageEl = document.getElementById('confirmMessage');
+            const yesBtn = document.getElementById('confirmYes');
+            const noBtn = document.getElementById('confirmNo');
+
+            if (!dialog || !messageEl || !yesBtn || !noBtn) {
+                logger.error('❌ Elemente dialog lipsă');
+                if (confirm(message.replace(/<br>/g, '\n'))) {
+                    if (onYes) onYes();
+                } else {
+                    if (onNo) onNo();
+                }
+                return;
+            }
+
+            messageEl.innerHTML = message.replace(/\n/g, '<br>');
+            dialog.classList.add('show');
+
+            yesBtn.onclick = () => {
+                logger.success('✅ Utilizatorul a apăsat DA');
+                dialog.classList.remove('show');
+                if (onYes) onYes();
+            };
+
+            noBtn.onclick = () => {
+                logger.warning('❌ Utilizatorul a apăsat NU');
+                dialog.classList.remove('show');
+                if (onNo) onNo();
+            };
+
+            const escapeHandler = (e) => {
+                if (e.key === 'Escape') {
+                    noBtn.onclick();
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            };
+            document.addEventListener('keydown', escapeHandler, { once: true });
+        }
+
+        // Inițializare aplicație
+        document.addEventListener('DOMContentLoaded', function() {
+            logger.info('🚀 Aplicația se inițializează...');
+            
+            loadSavedData();
+            setupEventListeners();
+            
+            if (salesAgents.length === 0) {
+                logger.info('👤 Adaug primul agent predefinit...');
+                addAgent();
+            } else {
+                logger.info('👤 Încarc agenții salvați', { count: salesAgents.length });
+                loadSavedAgents();
+            }
+            
+            updateUI();
+            updateMessageTemplate();
+            
+            setTimeout(() => {
+                const messageTemplate = document.getElementById('messageTemplate');
+                if (messageTemplate.value.includes('{DELIVERY_DATE}')) {
+                    messageTemplate.value = messageTemplate.value.replace(/{DELIVERY_DATE}/g, '{RDD}');
+                    localStorage.setItem('deliveryApp_messageTemplate', messageTemplate.value);
+                }
+            }, 200);
+            
+            logger.success('✅ Aplicația a fost inițializată cu succes');
+        });
+
+        // Încărcare date salvate
+        function loadSavedData() {
+            logger.info('💾 Încarc datele salvate...');
+            
+            const savedAgents = localStorage.getItem('deliveryApp_salesAgents');
+            const savedLanguage = localStorage.getItem('deliveryApp_language');
+            const savedTemplate = localStorage.getItem('deliveryApp_messageTemplate');
+            const savedMessages = localStorage.getItem('deliveryApp_sentMessages');
+
+            if (savedAgents) {
+                salesAgents = JSON.parse(savedAgents);
+                agentCounter = salesAgents.length;
+            }
+
+            if (savedLanguage) {
+                currentLanguage = savedLanguage;
+                document.getElementById('languageSelect').value = savedLanguage;
+            }
+
+            if (savedTemplate) {
+                let correctedTemplate = savedTemplate.replace(/{DELIVERY_DATE}/g, '{RDD}');
+                document.getElementById('messageTemplate').value = correctedTemplate;
+                localStorage.setItem('deliveryApp_messageTemplate', correctedTemplate);
+            }
+
+            if (savedMessages) {
+                sentMessages = JSON.parse(savedMessages);
+            }
+        }
+
+        // Actualizare șablon mesaj când se schimbă limba
+        function updateMessageTemplate() {
+            const template = t('messageTemplates');
+            const messageTemplate = `${template.greeting}\n\n${template.deliveryInfo}\n\n${template.deliveryDetails}\n${template.orderNumber}\n${template.address}\n${template.driver}\n${template.driverPhone}\n${template.observations}\n\n${template.thanks}`;
+
+            const currentTemplateEl = document.getElementById('messageTemplate');
+            const currentTemplate = currentTemplateEl.value;
+
+            if (!localStorage.getItem('deliveryApp_messageTemplate_modified_by_user')) {
+                 currentTemplateEl.value = messageTemplate;
+                 localStorage.setItem('deliveryApp_messageTemplate', messageTemplate);
+                 logger.info('📝 Șablon mesaj actualizat pentru limba', { language: currentLanguage });
+            }
+        }
+
+        // Configurare event listeners
+        function setupEventListeners() {
+            logger.info('🔗 Configurez event listeners...');
+            
+            document.getElementById('languageSelect').addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                localStorage.setItem('deliveryApp_language', currentLanguage);
+                logger.info('🌍 Limba schimbată', { newLanguage: currentLanguage });
+                updateTranslations();
+                updateMessageTemplate();
+                
+                if (processedOrders.length > 0) {
+                    processedOrders = processedOrders.map(order => ({
+                        ...order,
+                        message: generateCombinedMessage(order.clientName, order.deliveries),
+                        originalMessage: generateCombinedMessage(order.clientName, order.deliveries)
+                    }));
+                    displayPreview();
+                    logger.info('🔄 Mesaje regenerate cu noua limbă');
+                }
+            });
+
+            document.getElementById('deliveryFile').addEventListener('change', function(e) {
+                deliveryFile = e.target.files[0];
+                logger.info('📂 Fișier de livrări selectat', { fileName: deliveryFile?.name });
+                updateFileStatus('deliveryFileStatus', t('fileUploaded'), 'success');
+                checkReadyToProcess();
+            });
+
+            document.getElementById('contactsFile').addEventListener('change', function(e) {
+                contactsFile = e.target.files[0];
+                logger.info('📇 Fișier de contacte selectat', { fileName: contactsFile?.name });
+                updateFileStatus('contactsFileStatus', t('fileUploaded'), 'success');
+            });
+
+            document.getElementById('messageTemplate').addEventListener('input', function(e) {
+                let correctedValue = e.target.value.replace(/{DELIVERY_DATE}/g, '{RDD}');
+                if (correctedValue !== e.target.value) {
+                    e.target.value = correctedValue;
+                }
+                localStorage.setItem('deliveryApp_messageTemplate', correctedValue);
+                localStorage.setItem('deliveryApp_messageTemplate_modified_by_user', 'true');
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && isQueueActive) {
+                    if (confirm(t('confirmCloseQueue'))) {
+                        closeMessageQueue();
+                    }
+                }
+            });
+            
+            logger.success('✅ Event listeners configurați cu succes');
+        }
+
+        // Actualizare traduceri
+        function updateTranslations() {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if(key) element.innerHTML = t(key);
+            });
+
+            document.getElementById('appTitle').textContent = t('appTitle');
+            if (document.getElementById('queueSubtitle')) {
+                document.getElementById('queueSubtitle').textContent = t('queueSubtitle');
+            }
+            // Update placeholders
+            const messageTemplateEl = document.getElementById('messageTemplate');
+            if (messageTemplateEl) {
+                messageTemplateEl.placeholder = `${t('messageTemplates.greeting')} ${t('messageTemplates.deliveryInfo')}`;
+            }
+
+            logger.info('🌍 Traduceri actualizate');
+        }
+
+        // Navigare între pagini
+        function showPage(pageId) {
+            logger.info('📄 Navigare la pagina', { pageId });
+            
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(pageId + 'Page').classList.add('active');
+            document.getElementById(pageId + 'PageBtn').classList.add('active');
+
+            if (pageId === 'status') {
+                displayStatusMessages();
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('navigation').classList.toggle('show');
+        }
+
+        // Gestionarea agenților
+        function addAgent(name = 'Dumitru Laurentiu Marin', phone = '+40 758 103 605', email = 'laurentiu.marin@wetterbest.ro') {
+            agentCounter++;
+            const agentId = 'agent_' + Date.now() + '_' + agentCounter;
+            
+            logger.info('👤 Adaug agent nou', { name, agentId });
+            
+            const agentCard = document.createElement('div');
+            agentCard.className = 'agent-card';
+            agentCard.id = agentId;
+            
+            agentCard.innerHTML = `
+                <div class="agent-header">
+                    <h3>Agent #${agentCounter}</h3>
+                    <button class="btn btn-danger btn-small" onclick="removeAgent('${agentId}')">
+                        🗑️ <span data-translate="deleteAgent">${t('deleteAgent')}</span>
+                    </button>
+                </div>
+                <div class="agent-fields">
+                    <div class="form-group">
+                        <label data-translate="agentName">${t('agentName')}</label>
+                        <input type="text" value="${name}" placeholder="Ex: Dumitru Laurentiu Marin" onchange="updateAgentData('${agentId}')" />
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="agentPhone">${t('agentPhone')}</label>
+                        <input type="tel" value="${phone}" placeholder="+40 758 103 605" onchange="updateAgentData('${agentId}')" />
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="agentEmail">${t('agentEmail')}</label>
+                        <input type="email" value="${email}" placeholder="laurentiu.marin@wetterbest.ro" onchange="updateAgentData('${agentId}')" />
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('agentsContainer').appendChild(agentCard);
+            
+            salesAgents.push({ id: agentId, name: name, phone: phone, email: email });
+            saveAgents();
+            updateAgentDeleteButtons();
+        }
+
+        function removeAgent(agentId) {
+            if (salesAgents.length <= 1) {
+                alert(t('atLeastOneAgent'));
+                return;
+            }
+            
+            if (confirm(t('confirmDeleteAgent'))) {
+                logger.info('🗑️ Șterg agent', { agentId });
+                document.getElementById(agentId).remove();
+                salesAgents = salesAgents.filter(agent => agent.id !== agentId);
+                saveAgents();
+                updateAgentDeleteButtons();
+            }
+        }
+        
+        function updateAgentDeleteButtons() {
+            const deleteButtons = document.querySelectorAll('.agent-card .btn-danger');
+            const shouldShow = salesAgents.length > 1;
+            deleteButtons.forEach(btn => btn.style.display = shouldShow ? 'inline-flex' : 'none');
+        }
+
+        function updateAgentData(agentId) {
+            const agentCard = document.getElementById(agentId);
+            const inputs = agentCard.querySelectorAll('input');
+            const agentIndex = salesAgents.findIndex(agent => agent.id === agentId);
+
+            if (agentIndex !== -1) {
+                salesAgents[agentIndex].name = inputs[0].value;
+                salesAgents[agentIndex].phone = inputs[1].value;
+                salesAgents[agentIndex].email = inputs[2].value;
+                saveAgents();
+                logger.info('✏️ Date agent actualizate', { agentId, name: inputs[0].value });
+            }
+        }
+
+        function saveAgents() {
+            localStorage.setItem('deliveryApp_salesAgents', JSON.stringify(salesAgents));
+        }
+
+        function checkReadyToProcess() {
+            document.getElementById('processBtn').disabled = !deliveryFile;
+            if (deliveryFile) logger.success('✅ Gata pentru procesare');
+        }
+
+        function updateFileStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `status status-${type}`;
+        }
+
+        function readExcelFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        resolve(XLSX.utils.sheet_to_json(firstSheet));
+                    } catch (error) { reject(error); }
+                };
+                reader.onerror = () => reject(new Error('Eroare la citirea fișierului'));
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        async function processFiles() {
+            if (!deliveryFile) {
+                alert(t('pleaseUploadDeliveryFile'));
+                return;
+            }
+
+            logger.info('🔄 Încep procesarea fișierelor...');
+            updateProcessingStatus(t('processing'), 'warning');
+            updateProgress(10);
+
+            try {
+                const deliveryData = await readExcelFile(deliveryFile);
+                updateProgress(40);
+
+                let contactsData = {};
+                if (contactsFile) {
+                    const contactsArray = await readExcelFile(contactsFile);
+                    contactsArray.forEach(contact => {
+                        const clientName = contact['Nume Client'];
+                        if (clientName) contactsData[clientName] = contact;
+                    });
+                }
+                updateProgress(60);
+
+                const selectedAgentNames = salesAgents.map(a => a.name.trim()).filter(Boolean);
+                const filteredData = deliveryData.filter(row => {
+                    const agentName = row['Name of Sales Employee'];
+                    const clientName = row['Sold-to Party Name'];
+                    return agentName && clientName && selectedAgentNames.includes(agentName);
+                });
+
+                const clientGroups = {};
+                filteredData.forEach(delivery => {
+                    const clientName = delivery['Sold-to Party Name'];
+                    const agentName = delivery['Name of Sales Employee'];
+                    const clientKey = `${clientName}_${agentName}`;
+                    
+                    if (!clientGroups[clientKey]) {
+                        clientGroups[clientKey] = {
+                            clientName: clientName,
+                            agent: agentName,
+                            deliveries: [],
+                            contact: contactsData[clientName] || {},
+                            agentData: salesAgents.find(agent => agent.name === agentName)
+                        };
+                    }
+                    clientGroups[clientKey].deliveries.push(delivery);
+                });
+
+                processedOrders = Object.values(clientGroups).map((clientGroup, index) => {
+                    const combinedMessage = generateCombinedMessage(clientGroup.clientName, clientGroup.deliveries);
+                    return {
+                        id: `client_${index}_${Date.now()}`,
+                        clientName: clientGroup.clientName,
+                        deliveries: clientGroup.deliveries,
+                        delivery: clientGroup.deliveries[0],
+                        contact: {
+                            whatsapp1: clientGroup.contact['WhatsApp 1'] || '',
+                            whatsapp2: clientGroup.contact['WhatsApp 2'] || '',
+                            whatsapp3: clientGroup.contact['WhatsApp 3'] || '',
+                            whatsappGroup: clientGroup.contact['Grup WhatsApp'] || '',
+                            email1: clientGroup.contact['Email 1'] || '',
+                            email2: clientGroup.contact['Email 2'] || '',
+                            email3: clientGroup.contact['Email 3'] || '',
+                        },
+                        agent: clientGroup.agent,
+                        agentData: clientGroup.agentData,
+                        message: combinedMessage,
+                        originalMessage: combinedMessage,
+                        orderCount: clientGroup.deliveries.length
+                    };
+                }).sort((a, b) => {
+                    const agentCompare = a.agent.localeCompare(b.agent);
+                    return agentCompare !== 0 ? agentCompare : a.clientName.localeCompare(b.clientName);
+                });
+
+                updateProgress(100);
+                const statusMessage = t('processingComplete', processedOrders.length, filteredData.length);
+                updateProcessingStatus(statusMessage, 'success');
+                logger.success('✅ Procesare completă', { clients: processedOrders.length, totalOrders: filteredData.length });
+                
+                setTimeout(() => displayPreview(), 500);
+
+            } catch (error) {
+                updateProcessingStatus(t('errorProcessing', error.message), 'error');
+                logger.error('❌ Eroare la procesare', { error: error.message });
+            }
+        }
+
+        function generateCombinedMessage(clientName, deliveries) {
+            const template = t('messageTemplates');
+            
+            let message = template.greeting.replace(/{CLIENT_NAME}/g, clientName);
+            
+            message += `\n\n${deliveries.length > 1 ? template.deliveryInfoMulti(deliveries.length) : template.deliveryInfo.replace('{RDD}', getFormattedDeliveryDate(deliveries[0]?.RDD))}\n`;
+
+            if (deliveries.length > 1) {
+                deliveries.forEach((delivery, index) => {
+                    message += `\n${template.orderHeader(index + 1)}\n`;
+                    message += `${template.orderNumber.replace('{ORDER_NUMBER}', delivery['SD Document'] || 'N/A')}\n`;
+                    message += `📅 ${getFormattedDeliveryDate(delivery.RDD)}\n`;
+                    message += `${template.address.replace('{STREET}', delivery['Street'] || 'N/A').replace('{CITY}', delivery['City'] || 'N/A').replace('{COUNTY}', delivery['Name'] || 'N/A')}\n`;
+                    message += `${template.driver.replace('{DRIVER_NAME}', delivery['External ID 2'] || 'N/A')}\n`;
+                    message += `${template.driverPhone.replace('{DRIVER_PHONE}', delivery['Fwdg Agent Trckng ID'] || 'N/A')}\n`;
+                    if (delivery['Customer Reference']) {
+                        message += `${template.observations.replace('{OBSERVATIONS}', delivery['Customer Reference'])}\n`;
+                    }
+                });
+            } else {
+                const delivery = deliveries[0];
+                message += `\n${template.deliveryDetails}\n`;
+                message += `${template.orderNumber.replace('{ORDER_NUMBER}', delivery['SD Document'] || 'N/A')}\n`;
+                message += `${template.address.replace('{STREET}', delivery['Street'] || 'N/A').replace('{CITY}', delivery['City'] || 'N/A').replace('{COUNTY}', delivery['Name'] || 'N/A')}\n`;
+                message += `${template.driver.replace('{DRIVER_NAME}', delivery['External ID 2'] || 'N/A')}\n`;
+                message += `${template.driverPhone.replace('{DRIVER_PHONE}', delivery['Fwdg Agent Trckng ID'] || 'N/A')}\n`;
+                message += `${template.observations.replace('{OBSERVATIONS}', delivery['Customer Reference'] || 'N/A')}\n`;
+            }
+
+            message += `\n${template.thanks}`;
+            return message;
+        }
+
+        function cleanPhoneNumber(phoneNumber) {
+            if (!phoneNumber) return '';
+            let cleaned = String(phoneNumber).replace(/[\s\-\(\)\.]/g, '').replace(/[^\d+]/g, '');
+            if (!cleaned.startsWith('+')) {
+                if (cleaned.startsWith('0')) {
+                    cleaned = '+40' + cleaned.substring(1);
+                } else if (cleaned.length === 9 && !cleaned.startsWith('7')) {
+                     // Assume Ro if 9 digits and does not start with 7
+                    cleaned = '+40' + cleaned;
+                }
+            }
+            return cleaned;
+        }
+
+        function displayPreview() {
+            logger.info('👀 Afișez previzualizarea', { clientCount: processedOrders.length });
+            
+            document.getElementById('previewSection').classList.remove('hidden');
+            const totalOrders = processedOrders.reduce((sum, client) => sum + client.orderCount, 0);
+            document.getElementById('clientCount').textContent = `${processedOrders.length} ${t('orders').split(' ')[0]} (${totalOrders} ${t('orders')})`;
+            
+            const container = document.getElementById('clientsPreview');
+            container.innerHTML = '';
+            
+            processedOrders.forEach((order, index) => {
+                const orderCard = document.createElement('div');
+                orderCard.className = 'client-card';
+                
+                orderCard.innerHTML = `
+                    <div class="client-header">
+                        <div>
+                            <div class="client-name">
+                                ${order.clientName} 
+                                ${order.orderCount > 1 ? `<span style="background: #007bff; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; margin-left: 10px;">${t('combinedOrders', order.orderCount)}</span>` : ''}
+                            </div>
+                            <p class="text-small text-muted">
+                                ${t('agentResponsible')}: ${order.agent}
+                                <span style="color: ${order.agentData ? '#28a745' : '#dc3545'}; margin-left: 10px;">${order.agentData ? t('agentConfigured') : t('agentNotConfigured')}</span>
+                            </p>
+                        </div>
+                        <button class="btn btn-secondary btn-small" onclick="editMessage(${index})">
+                            ✏️ ${t('editButton')}
+                        </button>
+                    </div>
+                    <div class="delivery-grid">
+                        ${order.deliveries.map((delivery, dIndex) => `
+                            <div class="delivery-item">
+                                <strong>${t('messageTemplates.orderHeader', dIndex + 1)}:</strong> ${delivery['SD Document'] || 'N/A'}<br>
+                                <strong>Data:</strong> ${getFormattedDeliveryDate(delivery.RDD)}<br>
+                                <strong>Șofer:</strong> ${delivery['External ID 2'] || 'N/A'}
+                            </div>`).join('')}
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-small" style="font-weight: 600; margin-bottom: 8px;">${t('contactMethods')}:</p>
+                        <div class="contact-methods">
+                            ${order.contact.whatsappGroup ? `<button class="contact-btn contact-group" onclick="sendWhatsAppMessage(${index}, 'group')" ${!order.agentData ? 'disabled' : ''}>📱 Grup: ${order.contact.whatsappGroup}</button>` : ''}
+                            ${['whatsapp1', 'whatsapp2', 'whatsapp3'].map(k => order.contact[k] ? `<button class="contact-btn contact-whatsapp" onclick="sendWhatsAppMessage(${index}, '${k}')" ${!order.agentData ? 'disabled' : ''}>📱 ${order.contact[k]}</button>` : '').join('')}
+                            ${['email1', 'email2', 'email3'].map(k => order.contact[k] ? `<button class="contact-btn contact-email" onclick="sendEmailMessage(${index}, '${k}')" ${!order.agentData ? 'disabled' : ''}>✉️ ${order.contact[k]}</button>` : '').join('')}
+                        </div>
+                    </div>
+                    <div class="message-preview">
+                        <p class="text-small" style="font-weight: 600; margin-bottom: 8px;">${t('messageToSend')}:</p>
+                        <div class="message-content" id="messageContent_${index}" style="max-height: 200px; overflow-y: auto;">${order.message}</div>
+                    </div>`;
+                
+                container.appendChild(orderCard);
+            });
+            logger.success('✅ Previzualizare afișată');
+        }
+
+        function initializeMessageQueue() {
+            logger.info('🚀 Inițializez coada de mesaje...');
+            const ordersWithAgents = processedOrders.filter(order => order.agentData);
+            const ordersWithoutAgents = processedOrders.filter(order => !order.agentData);
+            
+            if (ordersWithoutAgents.length > 0) {
+                const agentsList = [...new Set(ordersWithoutAgents.map(order => order.agent))].join(', ');
+                alert(t('unconfiguredAgentsWarning', agentsList));
+            }
+            
+            if (ordersWithAgents.length === 0) {
+                alert(t('noValidOrders'));
+                return;
+            }
+
+            const testWindow = window.open('', '_blank', 'width=1,height=1');
+            if (testWindow) {
+                testWindow.close();
+            } else {
+                alert(t('popupBlockerWarning'));
+                return;
+            }
+
+            messageQueue = ordersWithAgents.map((order, index) => createMessageItem(order, index));
+            completedMessages = [];
+            isQueueActive = true;
+            showCompletedMessages = false;
+
+            logger.success('📤 Coadă de mesaje creată', { count: messageQueue.length });
+            showMessageQueue();
+            updateQueueStats();
+        }
+
+        function createMessageItem(order, index) {
+            let contactInfo, contactType, whatsappURL, isGroup = false, searchStrategy = 'direct';
+
+            if (order.contact.whatsappGroup) {
+                contactInfo = order.contact.whatsappGroup;
+                contactType = 'group';
+                isGroup = true;
+                if (contactInfo.includes('chat.whatsapp.com')) {
+                    whatsappURL = contactInfo;
+                    searchStrategy = 'link';
+                } else {
+                    whatsappURL = `https://wa.me/?text=${encodeURIComponent(order.message)}`;
+                    searchStrategy = 'search_api';
+                }
+            } else if (order.contact.whatsapp1) {
+                contactInfo = order.contact.whatsapp1;
+                contactType = 'whatsapp1';
+            } else if (order.contact.whatsapp2) {
+                contactInfo = order.contact.whatsapp2;
+                contactType = 'whatsapp2';
+            } else if (order.contact.whatsapp3) {
+                contactInfo = order.contact.whatsapp3;
+                contactType = 'whatsapp3';
+            }
+
+            if (!isGroup && contactInfo) {
+                const phoneNumber = cleanPhoneNumber(contactInfo);
+                whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(order.message)}`;
+            }
+
+            return {
+                id: `msg_${Date.now()}_${index}`,
+                order, contactInfo, contactType, whatsappURL, isGroup, searchStrategy,
+                status: 'pending', timestamp: null
+            };
+        }
+
+        function showMessageQueue() {
+            logger.info('📱 Afișez coada de mesaje...');
+            document.getElementById('messagingQueue').classList.add('show');
+            renderPendingMessages();
+            setupQueueEventListeners();
+            updateTranslations();
+        }
+
+        function renderPendingMessages() {
+            const container = document.getElementById('pendingMessages');
+            container.innerHTML = '';
+            messageQueue.filter(item => item.status === 'pending').forEach((item, index) => {
+                container.appendChild(createMessageCard(item, index === 0));
+            });
+            document.getElementById('pendingCount').textContent = messageQueue.filter(item => item.status === 'pending').length;
+        }
+
+        function createMessageCard(item, isFirst = false) {
+            const card = document.createElement('div');
+            card.className = `message-card ${isFirst ? 'active' : ''}`;
+            card.id = item.id;
+            
+            let buttonClass, buttonText, strategyInfo;
+            if (item.isGroup) {
+                buttonClass = 'group';
+                if (item.searchStrategy === 'link') {
+                    buttonText = '🚀 DESCHIDE GRUP (LINK)';
+                    strategyInfo = '🔗 Link direct - mesajul va fi copiat în clipboard.';
+                } else {
+                    buttonText = '🔍 CAUTĂ GRUP (NUME)';
+                    strategyInfo = `🔍 ${isMobile() ? 'Se deschide aplicația' : 'Se deschide WhatsApp Web'}. Caută grupul și lipește mesajul.`;
+                }
+            } else {
+                buttonClass = 'individual';
+                buttonText = '📱 DESCHIDE CONVERSAȚIE';
+                strategyInfo = '📱 Contact direct - conversația și mesajul se deschid automat.';
+            }
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <div>
+                        <div class="card-client">${item.order.clientName}</div>
+                        <div class="card-contact">
+                            <span class="contact-type ${item.isGroup ? 'contact-group' : 'contact-individual'}">${item.isGroup ? 'Grup' : 'Individual'}</span>
+                            ${item.contactInfo}
+                        </div>
+                        <div style="font-size: 0.8em; color: #666; margin-top: 4px; font-style: italic;">${strategyInfo}</div>
+                    </div>
+                    <div class="status-indicator status-waiting" id="status_${item.id}">⏳</div>
+                </div>
+                <div class="message-preview collapsed" onclick="this.classList.toggle('collapsed')">${item.order.message}</div>
+                <button class="send-button ${buttonClass}" onclick="sendMessage('${item.id}')" id="btn_${item.id}">
+                    <span class="button-icon">${item.isGroup ? (item.searchStrategy === 'link' ? '🔗' : '🔍') : '📱'}</span>
+                    ${buttonText}
+                </button>`;
+            return card;
+        }
+
+        function sendMessage(messageId) {
+            const messageItem = messageQueue.find(item => item.id === messageId);
+            if (!messageItem || messageItem.status !== 'pending') return;
+
+            logger.info('🚀 Trimit mesajul', { client: messageItem.order.clientName, strategy: messageItem.searchStrategy });
+            messageItem.status = 'sending';
+            updateMessageStatus(messageId, 'sending');
+
+            let confirmMessage = '';
+            let action = () => window.open(messageItem.whatsappURL, '_blank');
+
+            if (messageItem.isGroup) {
+                copyToClipboard(messageItem.order.message).then(success => {
+                    if (success) {
+                        if (messageItem.searchStrategy === 'link') {
+                            confirmMessage = `🔗 Grupul se va deschide direct.\n\n📋 Mesajul este copiat. Apasă Ctrl+V (pe desktop) sau Lipește (pe mobil) în câmpul de mesaj.\n\nAi trimis mesajul în grup?`;
+                        } else { // search
+                            const appName = isMobile() ? 'Aplicația WhatsApp' : 'WhatsApp Web';
+                            confirmMessage = `🔍 ${appName} se va deschide.\n\n📋 Mesajul este copiat. Caută grupul "${messageItem.contactInfo}", intră în conversație și lipește mesajul.\n\nAi trimis mesajul în grup?`;
+                        }
+                        action();
+                        setTimeout(() => showConfirmationDialog(messageId, confirmMessage), isMobile() ? 1000 : 3000);
+                    } else {
+                        alert('Eroare la copierea mesajului.');
+                        messageItem.status = 'pending';
+                        updateMessageStatus(messageId, 'pending');
+                    }
+                });
+            } else { // individual
+                confirmMessage = `📱 WhatsApp se va deschide direct în conversația cu ${messageItem.contactInfo}.\n\n✅ Mesajul este deja pregătit. Apasă doar butonul "Send".\n\nAi trimis mesajul?`;
+                action();
+                setTimeout(() => showConfirmationDialog(messageId, confirmMessage), isMobile() ? 1000 : 2000);
+            }
+        }
+        
+        function showConfirmationDialog(messageId, message) {
+            showCustomConfirm(
+                message,
+                () => completeMessage(messageId),
+                () => {
+                    const messageItem = messageQueue.find(item => item.id === messageId);
+                    if (messageItem) {
+                        messageItem.status = 'pending';
+                        updateMessageStatus(messageId, 'pending');
+                    }
+                }
+            );
+        }
+
+        function completeMessage(messageId) {
+            const messageItem = messageQueue.find(item => item.id === messageId);
+            if (!messageItem) return;
+
+            logger.success('✅ Marchează mesajul ca completat', { client: messageItem.order.clientName });
+
+            messageItem.status = 'completed';
+            messageItem.timestamp = new Date();
+            completedMessages.unshift(messageItem);
+            
+            sentMessages.unshift({
+                id: Date.now(),
+                clientName: messageItem.order.clientName,
+                orderNumber: messageItem.order.delivery['SD Document'] || 'N/A',
+                contactType: messageItem.contactType,
+                contactInfo: messageItem.contactInfo,
+                message: messageItem.order.message,
+                timestamp: messageItem.timestamp,
+                status: 'sent',
+                agent: messageItem.order.agent
+            });
+            localStorage.setItem('deliveryApp_sentMessages', JSON.stringify(sentMessages));
+            
+            updateMessageStatus(messageId, 'completed');
+            
+            setTimeout(() => {
+                renderPendingMessages();
+                renderCompletedMessages();
+                updateQueueStats();
+                
+                if (messageQueue.filter(item => item.status === 'pending').length === 0) {
+                    logger.success('🎉 Toate mesajele au fost trimise!');
+                    setTimeout(() => alert(t('allMessagesSent', messageQueue.length)), 1000);
+                    closeMessageQueue();
+                }
+            }, 500);
+        }
+
+        function updateMessageStatus(messageId, status) {
+            const statusEl = document.getElementById(`status_${messageId}`);
+            const buttonEl = document.getElementById(`btn_${messageId}`);
+            if (!statusEl || !buttonEl) return;
+
+            statusEl.className = `status-indicator status-${status}`;
+            statusEl.textContent = {'pending':'⏳', 'sending':'📱', 'completed':'✅'}[status];
+
+            if (status === 'completed') {
+                buttonEl.className = 'send-button completed';
+                buttonEl.innerHTML = `<span class="button-icon">✅</span>${t('sentSuccessfully')}`;
+                buttonEl.disabled = true;
+                buttonEl.classList.add('completing');
+            } else {
+                buttonEl.disabled = (status === 'sending');
+                buttonEl.style.opacity = (status === 'sending') ? '0.7' : '1';
+            }
+        }
+        
+        function renderCompletedMessages() {
+            const section = document.getElementById('completedSection');
+            const container = document.getElementById('completedMessages');
+            section.style.display = showCompletedMessages && completedMessages.length > 0 ? 'block' : 'none';
+            document.getElementById('completedCount').textContent = completedMessages.length;
+
+            if (showCompletedMessages) {
+                container.innerHTML = completedMessages.map(item => `
+                    <div class="message-card completed">
+                        <div class="card-header">
+                            <div>
+                                <div class="card-client">${item.order.clientName}</div>
+                                <div class="card-contact">${item.contactInfo}</div>
+                            </div>
+                            <div class="status-indicator status-completed">✅</div>
+                        </div>
+                        <div style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                            ${t('sentAt')} ${item.timestamp.toLocaleTimeString()}
+                        </div>
+                    </div>`).join('');
+            }
+        }
+
+        function updateQueueStats() {
+            const completed = messageQueue.filter(item => item.status === 'completed').length;
+            const pending = messageQueue.length - completed;
+            const progress = messageQueue.length > 0 ? (completed / messageQueue.length) * 100 : 0;
+            
+            const estimatedSeconds = pending * 45; // Average 45s per message
+            const estimatedMinutes = Math.ceil(estimatedSeconds / 60);
+
+            document.getElementById('sentCount').textContent = completed;
+            document.getElementById('remainingCount').textContent = pending;
+            document.getElementById('estimatedTime').textContent = `${estimatedMinutes} min`;
+            document.getElementById('queueProgressFill').style.width = `${progress}%`;
+        }
+
+        function setupQueueEventListeners() {
+            document.getElementById('queuePauseBtn').onclick = () => alert(t('pauseAlert'));
+            document.getElementById('showAllBtn').onclick = () => {
+                showCompletedMessages = !showCompletedMessages;
+                renderCompletedMessages();
+                document.querySelector('#showAllBtn span').textContent = showCompletedMessages ? t('queueShowLess') : t('queueShowAll');
+            };
+            document.getElementById('queueStopBtn').onclick = () => {
+                if (confirm(t('confirmStopQueue'))) closeMessageQueue();
+            };
+        }
+
+        function closeMessageQueue() {
+            document.getElementById('messagingQueue').classList.remove('show');
+            isQueueActive = false;
+        }
+
+        function sendWhatsAppMessage(orderIndex, contactType) {
+            const order = processedOrders[orderIndex];
+            if (!order.agentData) { alert(t('agentNotConfigured')); return; }
+            const contactInfo = contactType === 'group' ? order.contact.whatsappGroup : order.contact[contactType];
+            if (!contactInfo) { alert(t('contactInfoMissing')); return; }
+
+            const message = encodeURIComponent(order.message);
+            let whatsappURL = '';
+
+            if (contactType === 'group') {
+                copyToClipboard(order.message);
+                whatsappURL = isMobile() ? 'whatsapp://' : 'https://web.whatsapp.com';
+                alert(`📱 WhatsApp se va deschide.\n🔍 Caută grupul: "${contactInfo}"\n📋 Mesajul este copiat - lipește-l în conversație.`);
+            } else {
+                whatsappURL = `https://wa.me/${cleanPhoneNumber(contactInfo)}?text=${message}`;
+            }
+            window.open(whatsappURL, '_blank');
+            addSentMessage(order, contactType, contactInfo);
+        }
+
+        function sendEmailMessage(orderIndex, emailType) {
+            const order = processedOrders[orderIndex];
+            if (!order.agentData) { alert(t('emailAgentNotConfigured')); return; }
+            const emailAddress = order.contact[emailType];
+            if (!emailAddress) { alert(t('emailAddressMissing')); return; }
+
+            const subject = encodeURIComponent(`Program Livrare - ${order.clientName}`);
+            const body = encodeURIComponent(`${order.message}\n\nCu respect,\n${order.agentData.name}\nTelefon: ${order.agentData.phone}\nEmail: ${order.agentData.email}`);
+            window.location.href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
+            addSentMessage(order, emailType, emailAddress);
+        }
+
+        function addSentMessage(order, contactType, contactInfo) {
+            sentMessages.unshift({
+                id: Date.now(),
+                clientName: order.clientName,
+                orderNumber: order.delivery['SD Document'] || 'N/A',
+                contactType, contactInfo,
+                message: order.message,
+                timestamp: new Date(),
+                status: 'sent',
+                agent: order.agent
+            });
+            localStorage.setItem('deliveryApp_sentMessages', JSON.stringify(sentMessages));
+            updateUI();
+        }
+
+        function sendAllMessages() {
+            const ordersWithAgents = processedOrders.filter(o => o.agentData);
+            if (ordersWithAgents.length === 0) { alert(t('noValidOrders')); return; }
+            
+            const individualCount = ordersWithAgents.filter(o => o.contact.whatsapp1 || o.contact.whatsapp2 || o.contact.whatsapp3).length;
+            const groupCount = ordersWithAgents.filter(o => o.contact.whatsappGroup).length;
+            
+            if (confirm(t('confirmStartQueue', ordersWithAgents.length, individualCount, groupCount))) {
+                initializeMessageQueue();
+            }
+        }
+        
+        function editMessage(orderIndex) {
+            const currentMessage = processedOrders[orderIndex].message;
+            const newMessage = prompt(t('editMessagePrompt'), currentMessage);
+            if (newMessage !== null && newMessage !== currentMessage) {
+                processedOrders[orderIndex].message = newMessage;
+                document.getElementById(`messageContent_${orderIndex}`).textContent = newMessage;
+            }
+        }
+
+        function getFormattedDeliveryDate(rddValue) {
+            if (!rddValue) return 'N/A';
+            try {
+                if (typeof rddValue === 'number' && rddValue > 25569) {
+                    const excelDate = new Date((rddValue - 25569) * 86400 * 1000);
+                    return excelDate.toLocaleDateString(currentLanguage === 'ro' ? 'ro-RO' : currentLanguage);
+                }
+                const parsedDate = new Date(rddValue);
+                if (!isNaN(parsedDate.getTime())) {
+                     return parsedDate.toLocaleDateString(currentLanguage === 'ro' ? 'ro-RO' : currentLanguage);
+                }
+                return String(rddValue);
+            } catch { return String(rddValue); }
+        }
+
+        function resetMessageHistory() {
+            if (confirm(t('confirmResetHistory'))) {
+                sentMessages = [];
+                localStorage.removeItem('deliveryApp_sentMessages');
+                updateUI();
+                displayStatusMessages();
+                alert(t('historyResetSuccess'));
+            }
+        }
+
+        function displayStatusMessages() {
+            const container = document.getElementById('statusContainer');
+            document.getElementById('statusCount').textContent = sentMessages.length;
+
+            if (sentMessages.length === 0) {
+                container.innerHTML = `<div class="text-center text-muted" style="padding: 40px;"><p data-translate="noData">${t('noData')}</p></div>`;
+                return;
+            }
+
+            container.innerHTML = sentMessages.map(msg => `
+                <div class="status-card">
+                    <div class="status-header">
+                        <div><h4>${msg.clientName}</h4><p class="text-small text-muted">Agent: ${msg.agent}</p></div>
+                        <div class="text-center">
+                            <span class="status-badge status-sent">✅ ${t('success')}</span>
+                            <p class="text-small text-muted">${new Date(msg.timestamp).toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <div class="text-small"><strong>Contact:</strong> ${msg.contactInfo}</div>
+                </div>`).join('');
+        }
+        
+        function showGroupLinkGuide() {
+            alert("Ghidul pentru link-uri de grup este inclus în instrucțiunile din pagina Generator Șabloane și în fișierul Excel descărcat.");
+        }
+
+        function downloadTemplate() {
+            logger.info('📥 Generez șablonul Excel...');
+            const data = [
+                ['Nume Agent', 'Nume Client', 'WhatsApp 1', 'WhatsApp 2', 'WhatsApp 3', 'Grup WhatsApp', 'Email 1', 'Email 2', 'Email 3', 'Observații'],
+                ['Dumitru Laurentiu Marin', 'CLIENT EXEMPLU 1', '+40728000001', '', '', 'https://chat.whatsapp.com/ExempluLinkGrup', 'client1@email.com', '', '', 'Grup cu link direct - RECOMANDAT'],
+                ['Dumitru Laurentiu Marin', 'CLIENT EXEMPLU 2', '+40728000002', '', '', 'Numele Exact al Grupului', 'client2@email.com', '', '', 'Grup cu nume - va căuta automat']
+            ];
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            ws['!cols'] = [ {wch:25}, {wch:30}, {wch:15}, {wch:15}, {wch:15}, {wch:40}, {wch:25}, {wch:25}, {wch:25}, {wch:45} ];
+            XLSX.utils.book_append_sheet(wb, ws, "Contacte");
+            XLSX.writeFile(wb, "Sablon_Contacte_Automatizate.xlsx");
+            alert(t('downloadTemplateAlert'));
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function updateProcessingStatus(message, type) {
+            const element = document.getElementById('processingStatus');
+            element.textContent = message;
+            element.className = `status status-${type}`;
+        }
+
+        function updateUI() {
+            const messagesBadge = document.getElementById('messagesBadge');
+            messagesBadge.textContent = sentMessages.length;
+            messagesBadge.classList.toggle('hidden', sentMessages.length === 0);
+        }
+        
+        function loadSavedAgents() {
+            document.getElementById('agentsContainer').innerHTML = '';
+            agentCounter = 0;
+            const tempAgents = JSON.parse(JSON.stringify(salesAgents));
+            salesAgents = [];
+            tempAgents.forEach(agent => {
+                addAgent(agent.name, agent.phone, agent.email);
+            });
+            updateAgentDeleteButtons();
+        }
+
+        setTimeout(() => {
+            updateTranslations();
+            updateUI();
+            logger.success('🎉 Aplicația este complet inițializată și gata de utilizare!');
+        }, 300);
+    </script>
+</body>
+</html>
